@@ -1,0 +1,1 @@
+export { FormAnuncio } from './FormAnuncio'
