@@ -6,6 +6,9 @@ import { Button } from '../../components/Button';
 import type { UsuarioLogado, UsuarioPayload } from '../../types';
 import { http } from '../../api/client';
 import { useNavigate } from 'react-router-dom';
+import { cursosApi } from '../../api/cursos'
+import { FormField } from '../../components/FormField';
+import { Select } from '../../components/Select';
 
 export function PerfilEditar()
 {
@@ -17,10 +20,24 @@ export function PerfilEditar()
     const [user, setUser] = useState<UsuarioLogado>(loggedUser!);
     const [erroCampo, setErroCampo] = useState('');
     const [telefone, setTelefone] = useState('');
+    const [cursos, setCursos] = useState<Curso[]>([])
+    const [cursoId, setCursoId] = useState(user.curso.id)
+    const [carregandoCursos, setCarregandoCursos] = useState(true)
+
+    useEffect(() => {
+            cursosApi.listar()
+                .then((dados) => setCursos(dados || []))
+                .catch(() => console.error('Erro ao carregar cursos'))
+                .finally(() => setCarregandoCursos(false))
+        }, [])
 
     useEffect(() => {
         http.get<UsuarioLogado>('/usuarios/eu')
         .then(setUser)
+        if (cursoId == loggedUser?.curso.id)
+        {
+            setCursoId(user.curso.id)
+        }
     })
 
     async function handleSubmit() 
@@ -44,11 +61,11 @@ export function PerfilEditar()
            
             const dados: UsuarioPayload = {
                 nome: finalNome,
-                cursoId: user!.curso.id,
+                cursoId: Number(cursoId),
                 telefone: finalTelefone
             }
 
-            if (finalNome != user?.nome || finalTelefone != user?.telefone)
+            if (finalNome != user?.nome || finalTelefone != user?.telefone || cursoId != user.curso.id)
             {
                 await http.put<UsuarioPayload>('usuarios/eu', dados)
 
@@ -108,8 +125,20 @@ export function PerfilEditar()
                             onChange={(e) => setNome(e.target.value)}
                         />
                     </div>
-                    <p className={styles.text}>{user?.curso.nome}</p>
-                    <p className={styles.text}>{user?.telefone ? (user.telefone) : ('Telefone não informado')}</p>
+                    <p className={styles.text}>Curso</p>
+                    <FormField htmlFor="curso">
+                        <Select
+                            className={styles.input}
+                            id="curso"
+                            value={cursoId}
+                            onChange={(e) => setCursoId(e.target.value)}
+                            disabled={carregandoCursos}>
+                            <option value="" disabled>Selecione seu curso</option>
+                            {cursos.map(curso => (
+                                <option key={curso.id} value={curso.id}>{curso.nome}</option>
+                            ))}
+                        </Select>
+                    </FormField>
                     <div>
                         <label className={styles.text}>Telefone: </label>
                         <Input className={styles.input}
