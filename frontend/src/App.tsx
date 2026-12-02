@@ -1,19 +1,20 @@
+import { useEffect } from 'react'
+import { useAppDispatch, useAppSelector } from './app/hooks'
+import { restaurarSessaoThunk } from './features/auth/authThunks'
+import { AppRoutes } from './routes/AppRoutes'
+import { Loading } from './components/Loading'
+
 export default function App() {
-  return (
-    <main
-      style={{
-        display: 'grid',
-        placeItems: 'center',
-        minHeight: '100vh',
-        textAlign: 'center',
-      }}
-    >
-      <div>
-        <h1>Marketplace IFPB - Cajazeiras</h1>
-        <p style={{ marginTop: 'var(--space-3)', color: 'var(--color-dark-soft)' }}>
-          Em construção — aguarde as próximas telas.
-        </p>
-      </div>
-    </main>
-  )
+  const dispatch = useAppDispatch()
+  const { restaurandoSessao } = useAppSelector((state) => state.auth)
+
+  useEffect(() => {
+    dispatch(restaurarSessaoThunk())
+  }, [dispatch])
+
+  if (restaurandoSessao) {
+    return <Loading fullPage />
+  }
+
+  return <AppRoutes />
 }
